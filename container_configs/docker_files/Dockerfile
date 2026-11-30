@@ -28,7 +28,12 @@ ENV ACE_ROOT=$OPENDDS_ROOT/ACE_wrappers
 ENV TAO_ROOT=$ACE_ROOT/TAO
 ENV MPC_ROOT=$ACE_ROOT/MPC
 ENV PATH=$OPENDDS_ROOT/bin:$ACE_ROOT/bin:$PATH
-ENV LD_LIBRARY_PATH=$OPENDDS_ROOT/lib:$ACE_ROOT/lib:$LD_LIBRARY_PATH
+
+ENV BASE_LIB_PATH=/app/dds_libs
+ENV CYCLONEDDS_LIB_PATH=$BASE_LIB_PATH/cyclonedds
+ENV FASTDDS_LIB_PATH=$BASE_LIB_PATH/fastdds
+
+ENV LD_LIBRARY_PATH=$OPENDDS_ROOT/lib:$ACE_ROOT/lib:$BASE_LIB_PATH:$FASTDDS_LIB_PATH:$CYCLONEDDS_LIB_PATH:$LD_LIBRARY_PATH
 
 # isolate python packages 
 RUN python3 -m venv /opt/venv
@@ -44,8 +49,12 @@ RUN rm -rf _build deps Mnesia* priv/build && mkdir -p /app/out
 # Build the DDS NIFs
 RUN cd /app/priv && ERTS_PATH=$(realpath /usr/local/lib/erlang/erts*) && \
     cmake -DERTS_ROOT=$ERTS_PATH -DBUILD_OPENDDS=ON -DOPENDDS_ROOT=$OPENDDS_ROOT \
-    -DBUILD_FASTDDS=ON -DBUILD_CYCLONEDDS=ON -DCMAKE_BUILD_TYPE=Release -B build && cmake --build build && \
-    mkdir -p /app/dds_libs && cp build/lib/* /app/dds_libs
+    -DBUILD_FASTDDS=ON -DBUILD_CYCLONEDDS=ON -DCMAKE_BUILD_TYPE=Release -B build && cmake --build build
+
+# Copy libraries
+RUN cd /app/priv && mkdir -p $BASE_LIB_PATH && cp build/lib/* $BASE_LIB_PATH && \
+    mkdir -p $FASTDDS_LIB_PATH && cp build/install/fastdds/lib/*.so* build/install/fastcdr/lib/*.so* build/install/foonathan/lib/*.so* $FASTDDS_LIB_PATH && \
+    mkdir -p $CYCLONEDDS_LIB_PATH && cp build/_deps/cyclonedds-build/lib/*.so* $CYCLONEDDS_LIB_PATH
 
 # build the release
 RUN rebar3 release
