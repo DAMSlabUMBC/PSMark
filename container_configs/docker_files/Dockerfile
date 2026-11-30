@@ -11,7 +11,9 @@ RUN apk add --no-cache \
 RUN wget https://github.com/OpenDDS/OpenDDS/releases/download/v3.33.0/OpenDDS-3.33.0.tar.gz && \
     tar xzf OpenDDS-3.33.0.tar.gz -C /opt && \
     cd /opt/OpenDDS-3.33.0 && ./configure --xerces3 \
-    && make -j 4 && source /opt/OpenDDS-3.33.0/setenv.sh
+    && make -j 4 && source /opt/OpenDDS-3.33.0/setenv.sh # Only OpenDDS needs to be sourced
+
+# NOTE: CycloneDDS and FastDDS are installed as part of the PSMark build process
 
 # Install node_exporter for CPU/Memory stats
 RUN cd /tmp && \
@@ -21,12 +23,12 @@ RUN cd /tmp && \
     rm -rf /tmp/node_exporter-*
     
 # Set OpenDDS environment variables
-ENV DDS_ROOT=/opt/OpenDDS-3.33.0
-ENV ACE_ROOT=$DDS_ROOT/ACE_wrappers
+ENV OPENDDS_ROOT=/opt/OpenDDS-3.33.0
+ENV ACE_ROOT=$OPENDDS_ROOT/ACE_wrappers
 ENV TAO_ROOT=$ACE_ROOT/TAO
 ENV MPC_ROOT=$ACE_ROOT/MPC
-ENV PATH=$DDS_ROOT/bin:$ACE_ROOT/bin:$PATH
-ENV LD_LIBRARY_PATH=$DDS_ROOT/lib:$ACE_ROOT/lib:$LD_LIBRARY_PATH
+ENV PATH=$OPENDDS_ROOT/bin:$ACE_ROOT/bin:$PATH
+ENV LD_LIBRARY_PATH=$OPENDDS_ROOT/lib:$ACE_ROOT/lib:$LD_LIBRARY_PATH
 
 # isolate python packages 
 RUN python3 -m venv /opt/venv
@@ -37,7 +39,13 @@ WORKDIR /app
 COPY . /app
 
 # clean any host artifacts, ensure output dir exists
-RUN rm -rf _build deps && mkdir -p /app/out
+RUN rm -rf _build deps Mnesia* priv/build && mkdir -p /app/out
+
+# Build the DDS NIFs
+RUN cd /app/priv && ERTS_PATH=$(realpath /usr/local/lib/erlang/erts*) && \
+    cmake -DERTS_ROOT=$ERTS_PATH -DBUILD_OPENDDS=ON -DOPENDDS_ROOT=$OPENDDS_ROOT \
+    -DBUILD_FASTDDS=ON -DBUILD_CYCLONEDDS=ON -DCMAKE_BUILD_TYPE=Release -B build && cmake --build build && \
+    mkdir -p /app/dds_libs && cp build/lib/* /app/dds_libs
 
 # build the release
 RUN rebar3 release

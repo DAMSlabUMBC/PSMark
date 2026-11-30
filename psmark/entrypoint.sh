@@ -375,19 +375,6 @@ EOF
   log "Created sys.config with selected_scenario=${SCEN_CHOSEN}"
 }
 
-build_dds_nif() {
-    # Do required replaces
-    ERL_PATH=$(realpath /usr/local/lib/erlang/erts*)
-    sed -i -e "s@REPLACE_ERTS_ROOT@${ERL_PATH}@g" /app/priv/dds_cplusplus/build.sh || true
-    sed -i -e 's@REPLACE_XERCES_ROOT@/usr/lib@g' /app/priv/dds_cplusplus/build.sh || true
-    
-    source /opt/OpenDDS-3.33.0/setenv.sh
-
-    cd /app/priv/dds_cplusplus 
-    chmod 777 build.sh 
-    bash build.sh
-}
-
 # metrics helpers 
 to_csv() {
   src="$1"
@@ -535,7 +522,6 @@ main() {
     mkdir -p "/app/logs"
     
     patch_hostnames_in_dds_config
-    build_dds_nif
   fi
 
   if [ -z "${NODE_HOST_OVERRIDE:-}" ]; then

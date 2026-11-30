@@ -1,13 +1,37 @@
-add_library(psmark_fastdds SHARED)
-
 include(ExternalProject)
+
+ExternalProject_Add(Foonathan
+        GIT_REPOSITORY https://github.com/eProsima/foonathan_memory_vendor.git
+        GIT_TAG v1.4.1
+        INSTALL_DIR ${INSTALL_DIR}/foonathan
+        CMAKE_CACHE_ARGS
+        -DCMAKE_INSTALL_PREFIX:PATH=<INSTALL_DIR>
+        -DCMAKE_PREFIX_PATH:PATH=${CMAKE_PREFIX_PATH};${INSTALL_DIR}
+        -DBUILD_SHARED_LIBS:BOOL=ON
+        -DCMAKE_BUILD_TYPE:STRING=${CMAKE_BUILD_TYPE}
+        -DCMAKE_TOOLCHAIN_FILE:PATH=${CMAKE_TOOLCHAIN_FILE}
+        -DBUILD_MEMORY_TOOLS=OFF
+)
+
+ExternalProject_Add(FastCDR
+        GIT_REPOSITORY https://github.com/eProsima/Fast-CDR.git
+        GIT_TAG v2.3.6
+        INSTALL_DIR ${INSTALL_DIR}/fastcdr
+        CMAKE_CACHE_ARGS
+        -DCMAKE_INSTALL_PREFIX:PATH=<INSTALL_DIR>
+        -DCMAKE_PREFIX_PATH:PATH=${CMAKE_PREFIX_PATH};${INSTALL_DIR}
+        -DBUILD_SHARED_LIBS:BOOL=ON
+        -DCMAKE_BUILD_TYPE:STRING=${CMAKE_BUILD_TYPE}
+        -DCMAKE_TOOLCHAIN_FILE:PATH=${CMAKE_TOOLCHAIN_FILE}
+)
+
 ExternalProject_Add(FastDDS
         GIT_REPOSITORY https://github.com/eProsima/Fast-DDS.git
         GIT_TAG v3.6.2
         INSTALL_DIR ${INSTALL_DIR}/fastdds
         CMAKE_CACHE_ARGS
         -DCMAKE_INSTALL_PREFIX:PATH=<INSTALL_DIR>
-        -DCMAKE_PREFIX_PATH:PATH=${CMAKE_PREFIX_PATH};${INSTALL_DIR}
+        -DCMAKE_PREFIX_PATH:PATH=${CMAKE_PREFIX_PATH};${INSTALL_DIR};${INSTALL_DIR}/foonathan;${INSTALL_DIR}/fastcdr
         -DBUILD_SHARED_LIBS:BOOL=ON
         -DCMAKE_BUILD_TYPE:STRING=${CMAKE_BUILD_TYPE}
         -DCMAKE_TOOLCHAIN_FILE:PATH=${CMAKE_TOOLCHAIN_FILE}
@@ -16,9 +40,13 @@ ExternalProject_Add(FastDDS
         -DSHM_TRANSPORT_DEFAULT:BOOL=OFF
 )
 
-include_directories(
-        ${INSTALL_DIR}/fastdds/include
-)
+set(ENV{LD_LIBRARY_PATH} $ENV{LD_LIBRARY_PATH}:${INSTALL_DIR}/fastdds/lib)
+link_directories(${INSTALL_DIR}/fastdds/lib)
+
+add_library(psmark_fastdds SHARED)
+add_dependencies(psmark_fastdds FastDDS)
+target_include_directories(psmark_fastdds PRIVATE ${INSTALL_DIR}/fastcdr/include ${INSTALL_DIR}/fastdds/include ${ERTS_ROOT}/include)
+
 
 target_sources(psmark_fastdds
     PRIVATE
@@ -37,6 +65,4 @@ target_sources(psmark_fastdds
             NIF/FastDDSDataReaderListenerImpl.h
 )
 
-# target_link_libraries(psmark_fastdds PRIVATE OpenDDS::Dcps OpenDDS::Rtps OpenDDS::Rtps_Udp OpenDDS::QOS_XML_XSC_Handler ${XERCES-C})
 target_link_libraries(psmark_fastdds PRIVATE fastdds)
-target_include_directories(psmark_fastdds PRIVATE ${ERTS_ROOT}/include)
