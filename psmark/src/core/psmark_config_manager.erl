@@ -340,7 +340,7 @@ process_dds_config(ProtocolProps, ProtocolName, ScenarioName) ->
     % Validate needed keys are here
     PropListKeys = proplists:get_keys(ProtocolProps),
     NonReqKeys = PropListKeys -- ?DDS_REQ_KEY_LIST,
-    ExtraKeys = NonReqKeys -- [?DDS_NIF_MODULE_PROP, ?DDS_NIF_FULL_PATH_PROP, ?DDS_QOS_PROFILE_PROP, ?DDS_CONFIG_FILE_PATH_PROP],
+    ExtraKeys = NonReqKeys -- [?DDS_NIF_MODULE_PROP, ?DDS_NIF_FULL_PATH_PROP, ?DDS_QOS_PATH_PROP, ?DDS_QOS_PROFILE_PROP, ?DDS_CONFIG_FILE_PATH_PROP],
     MissingKeys = ?DDS_REQ_KEY_LIST -- PropListKeys,
 
     % Having extra keys is just a warning, disregard return of the case
