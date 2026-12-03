@@ -17,6 +17,7 @@ initialize_plugins() ->
     {ok, ScenarioName} = psmark_config_manager:fetch_selected_scenario(),
     {ok, NodeName} = psmark_config_manager:fetch_node_name(),
     RunDir = filename:join([OutDir, lists:flatten(["run_", Timestamp, "_", atom_to_list(ScenarioName), "_", atom_to_list(NodeName)])]),
+    psmark_utils:log_message("Writing metics to directory: ~p", [RunDir]),
     ok = filelib:ensure_dir(RunDir ++ "/"),
     
     % Store the run directory for later use
