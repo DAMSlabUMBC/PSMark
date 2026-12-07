@@ -39,5 +39,88 @@
           <topic profile_name="PSMarkLowProfile">
                <!-- No non-default QoS -->
           </topic>
+
+          <participant profile_name="PSMarkHighProfile">
+               <rtps>
+                    <useBuiltinTransports>true</useBuiltinTransports>
+                    <builtinTransports>UDPv4</builtinTransports>
+               </rtps>
+          </participant>
+
+          <data_reader profile_name="PSMarkHighProfile">
+               <topic>
+                    <historyQos>
+                         <kind>KEEP_LAST</kind>
+                         <depth>5</depth>
+                    </historyQos>
+               </topic>
+               <qos>
+                    <durability>
+                    <kind>TRANSIENT_LOCAL</kind>
+                    </durability>
+
+                    <reliability>
+                    <kind>RELIABLE</kind>
+                    <max_blocking_time>
+                         <sec>1</sec>
+                    </max_blocking_time>
+                    </reliability>
+
+                    <liveliness>
+                         <kind>AUTOMATIC</kind>
+                         <lease_duration>
+                              <sec>1</sec>
+                         </lease_duration>
+                         <announcement_period>
+                              <nanosec>500000000</nanosec>
+                         </announcement_period>
+                    </liveliness>
+               </qos>
+          </data_reader>
+
+          <data_writer profile_name="PSMarkHighProfile">
+               <topic>
+                    <historyQos>
+                         <kind>KEEP_LAST</kind>
+                         <depth>5</depth>
+                    </historyQos>
+               </topic>
+               <qos>
+                    <durability>
+                    <kind>TRANSIENT_LOCAL</kind>
+                    </durability>
+
+                    <reliability>
+                    <kind>RELIABLE</kind>
+                    <max_blocking_time>
+                         <sec>1</sec>
+                    </max_blocking_time>
+                    </reliability>
+
+                    <liveliness>
+                         <kind>AUTOMATIC</kind>
+                         <lease_duration>
+                              <sec>1</sec>
+                         </lease_duration>
+                         <announcement_period>
+                              <nanosec>500000000</nanosec>
+                         </announcement_period>
+                    </liveliness>
+
+                    <lifespan>
+                    <duration>
+                         <sec>5</sec>
+                    </duration>
+               </lifespan>
+               </qos>
+          </data_writer>
+
+          <topic profile_name="PSMarkHighProfile">
+               <historyQos>
+                    <kind>KEEP_LAST</kind>
+                    <depth>5</depth>
+               </historyQos>
+          </topic>
+
      </profiles>
 </dds>

@@ -1,5 +1,5 @@
 [
-    {name, smart_healthcare_5_node_cyclonedds_high_qos},
+    {name, smart_healthcare_8_node_cyclonedds_high_qos},
     {duration, {10, minutes}},
     {protocol, dds},
     {deployment_name, smart_healthcare_8_node},
