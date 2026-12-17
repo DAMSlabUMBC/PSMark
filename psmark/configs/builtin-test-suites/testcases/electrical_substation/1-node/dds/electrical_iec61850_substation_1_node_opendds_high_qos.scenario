@@ -1,7 +1,7 @@
 [
-    {name, qossuite_electrical_iec61850_substation_mqttv5_high_1_node},
+    {name, electrical_iec61850_substation_1_node_opendds_high_qos},
     {duration, {10, minutes}},
-    {protocol, mqttv5},
+    {protocol, dds},
     {deployment_name, electrical_iec61850_substation_1_node},
     {hosts,
     [
@@ -13,12 +13,12 @@
 
     {protocol_config,
     [
-        {broker, "REPLACE_BROKER_IP"},
-        {port, 1883},
-        {qos, 
-        [
-            {default_qos, 2}
-        ]}
+        {domain_id, 1},
+	    {nif_full_path, "/app/dds_libs/libpsmark_opendds"},
+        {config_file, "/app/configs/dds_configs/psmark_default_dds_interface.ini"},
+        {qos_path, "/app/configs/dds_configs/opendds_qos.xml"},
+        {qos_profile, "PSMarkHighProfile"}
+		
     ]},
     
     {metric_config,

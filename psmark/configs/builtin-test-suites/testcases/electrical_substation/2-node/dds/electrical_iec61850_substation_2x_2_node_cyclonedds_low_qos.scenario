@@ -1,8 +1,8 @@
 [
-    {name, scalabilitysuite_electrical_iec61850_substation_mqttv5_2_node},
+    {name, electrical_iec61850_substation_2x_2_node_cyclonedds_low_qos},
     {duration, {10, minutes}},
-    {protocol, mqttv5},
-    {deployment_name, electrical_iec61850_substation_2_node},
+    {protocol, dds},
+    {deployment_name, electrical_iec61850_substation_2x_2_node},
     {hosts,
     [
         {runner1, 
@@ -17,12 +17,11 @@
 
     {protocol_config,
     [
-        {broker, "REPLACE_BROKER_IP"},
-        {port, 1883},
-        {qos, 
-        [
-            {default_qos, 0}
-        ]}
+        {domain_id, 1},
+	    {nif_full_path, "/app/dds_libs/libpsmark_cyclonedds"},
+        {config_file, "/app/configs/dds_configs/psmark_default_dds_interface.ini"},
+        {qos_path, "/app/configs/dds_configs/cyclonedds_qos.xml"},
+        {qos_profile, "PSMark::LowProfile"}
     ]},
     
     {metric_config,

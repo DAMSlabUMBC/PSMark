@@ -1,22 +1,28 @@
 [
-    {name, qossuite_electrical_iec61850_substation_dds_high_1_node},
+    {name, electrical_iec61850_substation_2_node_opendds_high_qos},
     {duration, {10, minutes}},
     {protocol, dds},
-    {deployment_name, electrical_iec61850_substation_1_node},
+    {deployment_name, electrical_iec61850_substation_2_node},
     {hosts,
     [
         {runner1, 
         [
             {hostname, 'REPLACE_RUNNER1_HOSTNAME'}
+        ]},
+        {runner2, 
+        [
+            {hostname, 'REPLACE_RUNNER2_HOSTNAME'}
         ]}
     ]},
 
     {protocol_config,
     [
         {domain_id, 1},
-        {qos_profile, "/app/configs/dds_configs/qos#PSMarkHighProfile"},
-	    {nif_full_path, "/app/priv/dds_cplusplus/lib/libpsmark_default_dds_interface"},
-        {config_file, "/app/configs/dds_configs/psmark_default_dds_interface_1_node.ini"}
+	    {nif_full_path, "/app/dds_libs/libpsmark_opendds"},
+        {config_file, "/app/configs/dds_configs/psmark_default_dds_interface.ini"},
+        {qos_path, "/app/configs/dds_configs/opendds_qos.xml"},
+        {qos_profile, "PSMarkHighProfile"}
+		
     ]},
     
     {metric_config,

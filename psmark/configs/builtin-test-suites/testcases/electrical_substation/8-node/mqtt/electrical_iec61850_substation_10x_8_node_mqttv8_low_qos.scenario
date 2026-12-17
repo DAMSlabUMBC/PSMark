@@ -1,8 +1,8 @@
 [
-    {name, scalabilitysuite_electrical_iec61850_substation_mqttv5_8_node},
+    {name, electrical_iec61850_substation_10x_8_node_mqttv5_low_qos},
     {duration, {10, minutes}},
     {protocol, mqttv5},
-    {deployment_name, electrical_iec61850_substation_8_node},
+    {deployment_name, electrical_iec61850_substation_10x_8_node},
     {hosts,
     [
         {runner1, 

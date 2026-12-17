@@ -1,24 +1,27 @@
 [
-    {name, scalabilitysuite_electrical_iec61850_substation_mqttv5_1_node},
+    {name, electrical_iec61850_substation_10x_2_node_fastdds_low_qos},
     {duration, {10, minutes}},
-    {protocol, mqttv5},
-    {deployment_name, electrical_iec61850_substation_1_node},
+    {protocol, dds},
+    {deployment_name, electrical_iec61850_substation_10x_2_node},
     {hosts,
     [
         {runner1, 
         [
             {hostname, 'REPLACE_RUNNER1_HOSTNAME'}
+        ]},
+        {runner2, 
+        [
+            {hostname, 'REPLACE_RUNNER2_HOSTNAME'}
         ]}
     ]},
 
     {protocol_config,
     [
-        {broker, "REPLACE_BROKER_IP"},
-        {port, 1883},
-        {qos, 
-        [
-            {default_qos, 0}
-        ]}
+        {domain_id, 1},
+	    {nif_full_path, "/app/dds_libs/libpsmark_fastdds"},
+        {config_file, "/app/configs/dds_configs/psmark_default_dds_interface.ini"},
+        {qos_path, "/app/configs/dds_configs/fastdds_qos.xml"},
+        {qos_profile, "PSMarkLowProfile"}
     ]},
     
     {metric_config,
