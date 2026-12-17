@@ -1,0 +1,102 @@
+[
+    {name, electrical_iec61850_substation_8_node},
+    {nodes,
+    [
+        {runner1,
+        [
+            {devices,
+            [
+                {goose_bus_protection_ied, 1},
+                {goose_bay_protection_ied, 4},
+                {goose_bay_secondary_ied, 3},
+                {goose_perm_override_ied, 4},
+                {goose_dir_comparison_ied, 4},
+                {goose_teleprotection_ied, 5}
+            ]}
+        ]},
+        {runner2,
+        [
+            {devices,
+            [
+                {goose_bus_protection_ied, 1},
+                {goose_bay_protection_ied, 4},
+                {goose_bay_secondary_ied, 3},
+                {goose_perm_override_ied, 4},
+                {goose_dir_comparison_ied, 4},
+                {goose_teleprotection_ied, 5}
+            ]}
+        ]},
+        {runner3,
+        [
+            {devices,
+            [
+                {goose_bus_protection_ied, 1},
+                {goose_bay_protection_ied, 4},
+                {goose_bay_secondary_ied, 3},
+                {goose_perm_override_ied, 4},
+                {goose_dir_comparison_ied, 4},
+                {goose_teleprotection_ied, 5}
+            ]}
+        ]},
+        {runner4,
+        [
+            {devices,
+            [
+                {goose_bus_protection_ied, 1},
+                {goose_bay_protection_ied, 4},
+                {goose_bay_secondary_ied, 3},
+                {goose_perm_override_ied, 4},
+                {goose_dir_comparison_ied, 4},
+                {goose_teleprotection_ied, 5}
+            ]}
+        ]},
+        {runner5,
+        [
+            {devices,
+            [
+                {goose_bus_protection_ied, 1},
+                {goose_bay_protection_ied, 4},
+                {goose_bay_secondary_ied, 3},
+                {goose_perm_override_ied, 4},
+                {goose_dir_comparison_ied, 4},
+                {goose_teleprotection_ied, 5}
+            ]}
+        ]},
+        {runner6,
+        [
+            {devices,
+            [
+                {goose_bus_protection_ied, 1},
+                {goose_bay_protection_ied, 4},
+                {goose_bay_secondary_ied, 3},
+                {goose_perm_override_ied, 4},
+                {goose_dir_comparison_ied, 4},
+                {goose_teleprotection_ied, 5}
+            ]}
+        ]},
+        {runner7,
+        [
+            {devices,
+            [
+                {goose_bus_protection_ied, 1},
+                {goose_bay_protection_ied, 4},
+                {goose_bay_secondary_ied, 3},
+                {goose_perm_override_ied, 4},
+                {goose_dir_comparison_ied, 4},
+                {goose_teleprotection_ied, 5}
+            ]}
+        ]},
+        {runner8,
+        [
+            {devices,
+            [
+                {goose_bus_protection_ied, 1},
+                {goose_bay_protection_ied, 4},
+                {goose_bay_secondary_ied, 3},
+                {goose_perm_override_ied, 4},
+                {goose_dir_comparison_ied, 4},
+                {goose_teleprotection_ied, 5}
+            ]}
+        ]}
+    ]}
+].
