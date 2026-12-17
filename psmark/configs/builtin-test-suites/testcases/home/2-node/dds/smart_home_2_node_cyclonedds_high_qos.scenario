@@ -1,0 +1,38 @@
+[
+    {name, smart_home_2_node_cyclonedds_high_qos},
+    {duration, {10, minutes}},
+    {protocol, dds},
+    {deployment_name, smart_home_2_node},
+    {hosts,
+    [
+        {runner1, 
+        [
+            {hostname, 'REPLACE_RUNNER1_HOSTNAME'}
+        ]},
+        {runner2, 
+        [
+            {hostname, 'REPLACE_RUNNER2_HOSTNAME'}
+        ]}
+    ]},
+
+    {protocol_config,
+    [
+        {domain_id, 1},
+	    {nif_full_path, "/app/dds_libs/libpsmark_cyclonedds"},
+        {config_file, "/app/configs/dds_configs/psmark_default_dds_interface.ini"},
+        {qos_path, "/app/configs/dds_configs/cyclonedds_qos.xml"},
+        {qos_profile, "PSMark::HighProfile"}
+    ]},
+    
+    {metric_config,
+    [
+        {output_dir, "/app/results"},
+        {hw_stats_poll_period_ms, 1000},
+        {metric_plugins, 
+        [
+            {psmark_throughput_calc_plugin, erlang},
+            {psmark_latency_calc_plugin, erlang},
+            {psmark_dropped_message_calc_plugin, erlang}
+        ]}
+    ]}
+].
