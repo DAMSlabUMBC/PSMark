@@ -66,6 +66,7 @@ NODE_NAME="${NODE_NAME:-${_node_name_default}}"
 RELEASE_COOKIE="${RELEASE_COOKIE:-psmark_cookie}"
 NODE_HOSTNAME_OVERRIDE="${NODE_HOSTNAME_OVERRIDE:-}"
 SYSTEM_LOG_DIR="${SYSTEM_LOG_DIR:-}"
+BENCHMARK_ONLY="${BENCHMARK_ONLY:-false}"
 
 # ENV variables for MQTT execution
 # BROKER_HOST - Hostname/IP for the broker - Default: "mqtt"
@@ -143,7 +144,7 @@ ELIXIR_ERL_OPTIONS="$(strip_name_flags "$ELIXIR_ERL_OPTIONS")"
 
 # Export all needed variables
 export RUN_TAG RUN_TIMESTAMP RUN_OUT_DIR ERLANG_DIST_MODE NODE_NAME RELEASE_COOKIE DEVICE_DIR DEPLOY_DIR SCEN_DIR DIST_HOSTNAME PSMARK_BIN SCENARIO PROTOCOL SCENARIO_FILE ERLANG_NODE_NAME RESULTS_DIR SYSTEM_LOG_DIR
-export ERL_AFLAGS ELIXIR_ERL_OPTIONS
+export ERL_AFLAGS ELIXIR_ERL_OPTIONS BENCHMARK_ONLY
 
 ###### Define functions which will be called as part of main ########
 start_node_exporter() {
@@ -393,7 +394,8 @@ create_app_config() {
     {device_definitions_directory, "$WORKING_DEVICE_DIR"},
     {deployment_definitions_directory, "$WORKING_DEPLOY_DIR"},
     {scenario_definitions_directory, "$WORKING_SCEN_DIR"},
-    {selected_scenario, ${SCENARIO}}
+    {selected_scenario, ${SCENARIO}},
+    {benchmark_only, ${BENCHMARK_ONLY}}
   ]}
 ].
 EOF

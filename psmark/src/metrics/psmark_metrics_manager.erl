@@ -9,17 +9,24 @@ initialize_plugins() ->
 
     % Fetch output folder and make sure it can be created or exists
     {ok, OutDir} = psmark_config_manager:fetch_metrics_output_dir(),
-    
+
     % Create timestamped subdirectory for this run
     {{Year, Month, Day}, {Hour, Minute, Second}} = calendar:local_time(),
-    Timestamp = io_lib:format("~4..0B~2..0B~2..0B_~2..0B~2..0B~2..0B", 
-                              [Year, Month, Day, Hour, Minute, Second]),
+    Timestamp = io_lib:format(
+        "~4..0B~2..0B~2..0B_~2..0B~2..0B~2..0B",
+        [Year, Month, Day, Hour, Minute, Second]
+    ),
     {ok, ScenarioName} = psmark_config_manager:fetch_selected_scenario(),
     {ok, NodeName} = psmark_config_manager:fetch_node_name(),
-    RunDir = filename:join([OutDir, lists:flatten(["run_", Timestamp, "_", atom_to_list(ScenarioName), "_", atom_to_list(NodeName)])]),
+    RunDir = filename:join([
+        OutDir,
+        lists:flatten([
+            "run_", Timestamp, "_", atom_to_list(ScenarioName), "_", atom_to_list(NodeName)
+        ])
+    ]),
     psmark_utils:log_message("Writing metics to directory: ~p", [RunDir]),
     ok = filelib:ensure_dir(RunDir ++ "/"),
-    
+
     % Store the run directory for later use
     persistent_term:put({?MODULE, run_dir}, RunDir),
 
@@ -27,7 +34,6 @@ initialize_plugins() ->
     initialize_erlang_plugins(RunDir).
 
 initialize_erlang_plugins(OutDir) ->
-
     % Fetch and initialize the plugins
     {ok, Plugins} = psmark_config_manager:fetch_erlang_metric_plugins(),
     InitFunction = fun(ModuleName) -> ModuleName:init(OutDir) end,
@@ -65,22 +71,33 @@ run_metric_calculations() ->
         _ -> RunDir
     end,
 
-    save_events_to_disk(OutDir),
-
-    % Now run plugin calculations
-    run_python_plugins(),
-    run_erlang_plugins(),
-
-    % Write hardware stats if we're using it
-    case psmark_config_manager:using_hw_poll() of
-        true ->
-            gen_server:call(psmark_metrics_hw_stats_reader, {write_stats, OutDir});
+    % Check whether to run metrics
+    {ok, BenchmarkOnly} = psmark_config_manager:fetch_is_benchmark_only(),
+    case BenchmarkOnly of
         false ->
+            
+            % Save CSV events
+            save_events_to_disk(OutDir),
+
+            % Now run plugin calculations
+            run_python_plugins(),
+            run_erlang_plugins(),
+
+            % Write hardware stats if we're using it
+            case psmark_config_manager:using_hw_poll() of
+                true ->
+                    gen_server:call(psmark_metrics_hw_stats_reader, {write_stats, OutDir});
+                false ->
+                    ok
+            end;
+        true ->
+
+            % Save raw dumps
+            save_dumps_to_disk(OutDir),
             ok
     end.
 
 save_events_to_disk(OutDir) ->
-
     % For each table, write the results
     {ok, NodeName} = psmark_config_manager:fetch_node_name(),
     FilePrefix = filename:join(OutDir, "raw_events"),
@@ -89,16 +106,61 @@ save_events_to_disk(OutDir) ->
     TempFile = filename:join(FilePrefix, "noop.txt"),
     filelib:ensure_dir(TempFile),
 
-    psmark_store:write_publish_events_to_disk(filename:join(FilePrefix, psmark_utils:convert_to_list(NodeName) ++ "_pub_events.csv")),
-    psmark_store:write_recv_events_to_disk(filename:join(FilePrefix, psmark_utils:convert_to_list(NodeName) ++ "_recv_events.csv")),
-    psmark_store:write_connect_events_to_disk(filename:join(FilePrefix, psmark_utils:convert_to_list(NodeName) ++ "_connect_events.csv")),
-    psmark_store:write_disconnect_events_to_disk(filename:join(FilePrefix, psmark_utils:convert_to_list(NodeName) ++ "_disconnect_events.csv")),
-    psmark_store:write_cpu_usage_events_to_disk(filename:join(FilePrefix, psmark_utils:convert_to_list(NodeName) ++ "_cpu_events.csv")),
-    psmark_store:write_memory_usage_events_to_disk(filename:join(FilePrefix, psmark_utils:convert_to_list(NodeName) ++ "_mem_events.csv")),
+    psmark_store:write_publish_events_to_disk(
+        filename:join(FilePrefix, psmark_utils:convert_to_list(NodeName) ++ "_pub_events.csv")
+    ),
+    psmark_store:write_recv_events_to_disk(
+        filename:join(FilePrefix, psmark_utils:convert_to_list(NodeName) ++ "_recv_events.csv")
+    ),
+    psmark_store:write_connect_events_to_disk(
+        filename:join(FilePrefix, psmark_utils:convert_to_list(NodeName) ++ "_connect_events.csv")
+    ),
+    psmark_store:write_disconnect_events_to_disk(
+        filename:join(
+            FilePrefix, psmark_utils:convert_to_list(NodeName) ++ "_disconnect_events.csv"
+        )
+    ),
+    psmark_store:write_cpu_usage_events_to_disk(
+        filename:join(FilePrefix, psmark_utils:convert_to_list(NodeName) ++ "_cpu_events.csv")
+    ),
+    psmark_store:write_memory_usage_events_to_disk(
+        filename:join(FilePrefix, psmark_utils:convert_to_list(NodeName) ++ "_mem_events.csv")
+    ),
     ok.
 
-run_python_plugins() ->
+save_dumps_to_disk(OutDir) ->
+    % Don't do full writes, just dump ETS tables
+        {ok, NodeName} = psmark_config_manager:fetch_node_name(),
+    FilePrefix = filename:join(OutDir, "raw_dumps"),
 
+    % Ensure directory exists
+    TempFile = filename:join(FilePrefix, "noop.txt"),
+    filelib:ensure_dir(TempFile),
+
+    psmark_store:dump_publish_events_to_disk(
+        filename:join(FilePrefix, psmark_utils:convert_to_list(NodeName) ++ "_pub_events.ets")
+    ),
+    psmark_store:dump_recv_events_to_disk(
+        filename:join(FilePrefix, psmark_utils:convert_to_list(NodeName) ++ "_recv_events.ets")
+    ),
+    psmark_store:dump_connect_events_to_disk(
+        filename:join(FilePrefix, psmark_utils:convert_to_list(NodeName) ++ "_connect_events.ets")
+    ),
+    psmark_store:dump_disconnect_events_to_disk(
+        filename:join(
+            FilePrefix, psmark_utils:convert_to_list(NodeName) ++ "_disconnect_events.ets"
+        )
+    ),
+    psmark_store:dump_cpu_usage_events_to_disk(
+        filename:join(FilePrefix, psmark_utils:convert_to_list(NodeName) ++ "_cpu_events.ets")
+    ),
+    psmark_store:dump_memory_usage_events_to_disk(
+        filename:join(FilePrefix, psmark_utils:convert_to_list(NodeName) ++ "_mem_events.ets")
+    ),
+    ok.
+
+
+run_python_plugins() ->
     % This is a future feature but not yet implemented
 
     % Py = persistent_term:get({?MODULE, python_engine}),
@@ -123,5 +185,8 @@ run_python_plugins() ->
 
 run_erlang_plugins() ->
     {ok, Plugins} = psmark_config_manager:fetch_erlang_metric_plugins(),
-    CalcFunction = fun(ModuleName) -> psmark_utils:log_message("Calculating runner metrics with erlang plugin ~p", [ModuleName]), ModuleName:calc() end,
+    CalcFunction = fun(ModuleName) ->
+        psmark_utils:log_message("Calculating runner metrics with erlang plugin ~p", [ModuleName]),
+        ModuleName:calc()
+    end,
     lists:foreach(CalcFunction, Plugins).

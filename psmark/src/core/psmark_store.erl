@@ -13,6 +13,8 @@
 -export([fetch_recv_events/0, fetch_recv_events_by_filter/1, fetch_publish_events/0, fetch_publish_events_by_filter/1, fetch_connect_events/0, fetch_disconnect_events/0]).
 %% write to disk
 -export([write_publish_events_to_disk/1, write_recv_events_to_disk/1, write_connect_events_to_disk/1, write_disconnect_events_to_disk/1, write_cpu_usage_events_to_disk/1, write_memory_usage_events_to_disk/1]).
+-export([dump_publish_events_to_disk/1, dump_recv_events_to_disk/1, dump_connect_events_to_disk/1, dump_disconnect_events_to_disk/1, dump_cpu_usage_events_to_disk/1, dump_memory_usage_events_to_disk/1]).
+
 -export([fetch_mnesia_publish_aggregation/0, fetch_mnesia_publish_aggregation_from_node/1, fetch_cpu_usage/0, fetch_broker_cpu_usage/0, fetch_memory_usage/0, fetch_broker_memory_usage/0]).
 
 
@@ -367,6 +369,24 @@ write_memory_usage_events_to_disk(OutFile) ->
     % Ensure data is written to disk; ignore errors on platforms where sync is not supported
     _ = file:sync(File),
     file:close(File).
+
+dump_publish_events_to_disk(OutFile) ->
+    ets:tab2file(?T_PUBLISH_EVENTS, OutFile, [{sync, true}]).
+
+dump_recv_events_to_disk(OutFile) ->
+    ets:tab2file(?T_RECV_EVENTS, OutFile, [{sync, true}]).
+
+dump_connect_events_to_disk(OutFile) ->
+    ets:tab2file(?T_CONNECT_EVENTS, OutFile, [{sync, true}]).
+
+dump_disconnect_events_to_disk(OutFile) ->
+    ets:tab2file(?T_DISCONNECT_EVENTS, OutFile, [{sync, true}]).
+
+dump_cpu_usage_events_to_disk(OutFile) ->
+    ets:tab2file(?T_CPU_EVENTS, OutFile, [{sync, true}]).
+
+dump_memory_usage_events_to_disk(OutFile) ->
+    ets:tab2file(?T_MEM_EVENTS, OutFile, [{sync, true}]).
 
 get_last_recv_seq(TopicBin) ->
     case ets:lookup(?T_RECVSEQ, {recv_topic, TopicBin}) of

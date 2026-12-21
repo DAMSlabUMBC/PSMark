@@ -6,7 +6,7 @@
 -export([load_config_from_env_vars/0]).
 
 % Retrieval exports
--export([fetch_node_name/0, fetch_selected_scenario/0, fetch_scenario_duration/0, fetch_deployment_name/0, fetch_node_name_list/0,
+-export([fetch_node_name/0, fetch_selected_scenario/0, fetch_is_benchmark_only/0, fetch_scenario_duration/0, fetch_deployment_name/0, fetch_node_name_list/0,
     fetch_host_for_node_name/1, fetch_host_for_node_name/2, fetch_rng_seed_for_node/1, fetch_node_list/0, fetch_protocol_type/0, fetch_devices_for_this_node/0,
     fetch_device_publication_frequency/1, fetch_device_payload_info/1, fetch_device_disconnect_info/1, 
     fetch_device_reconnect_info/1]).
@@ -400,6 +400,9 @@ fetch_scenario_definitions_dir() ->
 
 fetch_selected_scenario() ->
     lookup_env_var(?ENV_SELECTED_SCENARIO).
+
+fetch_is_benchmark_only() ->
+    lookup_env_var(?ENV_BENCHMARK_ONLY).
 
 lookup_env_var(VariableName) ->
     ApplicationName = persistent_term:get({?MODULE, app_name}),

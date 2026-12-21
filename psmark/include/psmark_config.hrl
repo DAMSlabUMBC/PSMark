@@ -4,6 +4,7 @@
 -define(ENV_DEPLOYMENT_DEF_DIR, deployment_definitions_directory).
 -define(ENV_SCENARIO_DEF_DIR, scenario_definitions_directory).
 -define(ENV_SELECTED_SCENARIO, selected_scenario).
+-define(ENV_BENCHMARK_ONLY, benchmark_only).
 -define(ENV_REQ_KEY_LIST, [?ENV_NODE_NAME, ?ENV_DEVICE_DEF_DIR, ?ENV_DEPLOYMENT_DEF_DIR, ?ENV_SCENARIO_DEF_DIR, ?ENV_SELECTED_SCENARIO]).
 
 % Cookie for connections
