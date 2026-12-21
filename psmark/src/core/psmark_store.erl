@@ -267,7 +267,8 @@ store_aggregate_publish_results_in_mnesia() ->
 
             % We already have this topic
             SeqList ->
-                NewSeqList = SeqList ++ [Seq],
+                % Prepend, since appending copies the whole list for every message (order is not used later)
+                NewSeqList = [Seq | SeqList],
                 TopicMap#{Topic => NewSeqList}
             end
         end, #{}, ?T_PUBLISH_EVENTS),
