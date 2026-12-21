@@ -400,6 +400,7 @@ create_app_config() {
 ].
 EOF
   log "Created sys.config with selected_scenario=${SCENARIO}"
+  cat $config_path
 }
 
 # metrics helpers 
@@ -648,6 +649,7 @@ log "RUN_OUT_DIR: ${RUN_OUT_DIR}"
 log "ERLANG_DIST_MODE: ${ERLANG_DIST_MODE}"
 log "ERLANG_NODE_NAME: ${ERLANG_NODE_NAME}"
 log "RELEASE_COOKIE: ${RELEASE_COOKIE}"
+log "BENCHMARK_ONLY: ${BENCHMARK_ONLY}"
 log "PSMARK_BIN: ${PSMARK_BIN}"
 log "====================================="
 

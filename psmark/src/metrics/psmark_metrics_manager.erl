@@ -73,6 +73,7 @@ run_metric_calculations() ->
 
     % Check whether to run metrics
     {ok, BenchmarkOnly} = psmark_config_manager:fetch_is_benchmark_only(),
+    psmark_utils:log_message("Benchmark only set to: ~p", [BenchmarkOnly]),
     case BenchmarkOnly of
         false ->
             
