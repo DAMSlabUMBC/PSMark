@@ -134,12 +134,13 @@ ensure_tables() ->
         _ -> ok
     end,
     case ets:info(?T_PUBLISH_EVENTS) of
-        undefined -> ets:new(?T_PUBLISH_EVENTS, [named_table, public, duplicate_bag,
+        % Keyed on Seq: with the node name as key every row shares one key, and tab2file slows down quadratically
+        undefined -> ets:new(?T_PUBLISH_EVENTS, [named_table, public, duplicate_bag, {keypos, 4},
                                                  {write_concurrency,true}]);
         _ -> ok
     end,
     case ets:info(?T_RECV_EVENTS) of
-        undefined -> ets:new(?T_RECV_EVENTS, [named_table, public, duplicate_bag,
+        undefined -> ets:new(?T_RECV_EVENTS, [named_table, public, duplicate_bag, {keypos, 5},
                                               {write_concurrency,true}]);
         _ -> ok
     end,
